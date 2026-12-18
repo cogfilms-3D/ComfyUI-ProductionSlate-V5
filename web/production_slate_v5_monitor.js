@@ -1,5 +1,5 @@
 import { knownSampler, stepTiming, estimate } from "./production_slate_v5_eta.js";
-// Build 018-J: session-only progress for queued root workflows.
+// 5.0.1: session-only progress for queued root workflows.
 // One executing prompt at a time on the local server.
 import { guidance } from "./production_slate_v5_guidance.js";
 import { app } from "../../scripts/app.js";
@@ -132,6 +132,7 @@ export function attachMonitor(node) {
     state.render = () => {
         state.refreshHint();
         status.textContent = state.status;
+        status.style.fontSize = state.status === "POST-PROCESSING" && (node.size?.[0] ?? 400) < 310 ? "13px" : "";
         clock.textContent = elapsedText(state.started === null ? state.elapsed : Date.now() - state.started);
         const hasProgress = state.value !== null && state.max > 0;
         const percent = hasProgress ? Math.min(100, Math.max(0, Math.round(100 * state.value / state.max))) : 0;
@@ -246,6 +247,12 @@ function showRecord(record) {
     if (node) paint(record,node);
 }
 
+// Progress is observed per prompt. Never predict that a pass is the last.
+function processingLabel(job) {
+    if (job.sawSampling) return "POST-PROCESSING";
+    return job.hasSampler ? "INITIALISING" : "PROCESSING";
+}
+
 on("execution_start", detail => {
     if (detail?.prompt_id == null || active?.id === String(detail.prompt_id)) return;
     finish("UNKNOWN");
@@ -259,7 +266,7 @@ on("execution_start", detail => {
     const started = Date.now();
     for (const node of nodes) {
         const type = node.comfyClass ?? node.type;
-        types.set(String(node.id),{type});
+        if (node.mode !== 2 && node.mode !== 4) types.set(String(node.id),{type});
         if (type !== NODE_TYPE || node.mode === 2 || node.mode === 4) continue;
         let runKey;
         if (owner.visible) {
@@ -275,7 +282,12 @@ on("execution_start", detail => {
     if (latest.size > 32) latest.delete(latest.keys().next().value);
     active = {id:String(detail.prompt_id),states,current:null,pass:null,
         graph:{getNodeById:id=>types.get(String(id))}};
-    for (const state of states) state.render();
+    active.sawSampling = false;
+    active.hasSampler = Array.from(types.keys()).some(id => knownSampler(active.graph, id));
+    for (const state of states) {
+        state.status = processingLabel(active);
+        state.render();
+    }
     timer = setInterval(() => active?.states.forEach(state => { if (!state.terminal) state.render(); }), 250);
 });
 on("executing", detail => {
@@ -287,7 +299,7 @@ on("executing", detail => {
     for (const state of active.states) {
         if (state.terminal) continue;
         state.pass = null;
-        state.status = String(id) === String(state.nodeId) ? "PREVIEWING" : "PROCESSING";
+        state.status = String(id) === String(state.nodeId) ? "PREVIEWING" : processingLabel(active);
         state.value = state.max = null;
         state.render();
     }
@@ -298,10 +310,11 @@ on("progress", detail => {
     if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return;
     const id = detail.node ?? active.current;
     const sampler = knownSampler(active.graph,id);
+    if (sampler) active.sawSampling = true;
     active.pass = sampler ? stepTiming(active.pass,String(id),value,max,performance.now()) : null;
     for (const state of active.states) {
         if (state.terminal || state.status === "PREVIEWING") continue;
-        Object.assign(state, { status: sampler ? "SAMPLING" : "PROCESSING", value, max, pass:active.pass });
+        Object.assign(state, { status: sampler ? "SAMPLING" : processingLabel(active), value, max, pass:active.pass });
         state.render();
     }
 });

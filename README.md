@@ -4,7 +4,13 @@
 
 Give a shot a production name, scene and shot number. Production Slate saves each take in its scene folder and keeps related files together by name. Connect a video and its reference image to the same node and you can find the original still again, even after dozens of renders.
 
-## Install
+## Install with ComfyUI Manager
+
+Search **Node Pack** for **Slate**. Select **Production Slate** by **cogfilms-3d** (package ID `production-slate`). If you have the table-style Manager, searching for `cogfilms-3d` also works. Choose the numbered stable release, install and restart. On the canvas, search for **Production Slate**.
+
+Already installed through Manager? Use **Update** when the new version appears. For a manual V5 installation, close ComfyUI and move the old V5 folder outside `custom_nodes` before installing through Manager. Keep a backup. Never run two V5 copies together.
+
+## Manual installation
 
 1. Close ComfyUI. Back up your workflows and keep the old extension folder outside `custom_nodes` if replacing an earlier V5 build.
 2. Extract the release ZIP. Put the single `ComfyUI-ProductionSlate-V5` folder inside your ComfyUI `custom_nodes` folder. Check that `__init__.py` sits directly inside that folder.
@@ -65,6 +71,8 @@ Connect the sampler output before separating audio and video to preserve a combi
 An unknown source warning can appear before a third-party loader runs. If the workflow needs a particular continuation format, select it explicitly and verify it with the intended loader. Third-party readers can omit auxiliary fields. Identical sample data alone does not establish continuation compatibility. V5 supplies the save node. Specialist formats may require a separate loader.
 
 ## Progress and troubleshooting
+
+In 5.0.1 the monitor shows INITIALISING while preparing a workflow with a recognised sampler. After a sampling pass, POST-PROCESSING can include work between passes. SAMPLING returns as the next pass begins reporting progress. Workflows without a recognised sampler keep the general PROCESSING label.
 
 The finish estimate covers the current recognised sampling pass. Allow additional time for later passes, decoding and saving. Progress belongs to the workflow tab while the session remains open. The monitor assumes one executing local prompt at a time. Refreshing or reconnecting can clear progress history.
 

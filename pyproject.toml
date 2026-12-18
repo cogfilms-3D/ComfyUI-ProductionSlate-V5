@@ -1,7 +1,7 @@
 [project]
 name = "production-slate"
-version = "5.0.0"
-description = "Organise ComfyUI images, video, audio and latents by production, scene, shot and take. Save reference stills and first and last frames alongside each shot."
+version = "5.0.1"
+description = "Production Slate organises ComfyUI images, video, audio and latents by scene, shot and take. Save reference images and first and last frames. Pack ID: production-slate."
 license = {file = "LICENSE"}
 # V5 uses the dependencies supplied by ComfyUI.
 dependencies = []
