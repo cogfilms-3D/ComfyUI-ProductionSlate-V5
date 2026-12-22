@@ -2,6 +2,10 @@
 
 # Production Slate V5 for ComfyUI
 
+**[Watch the Production Slate V5 introduction on YouTube](https://youtu.be/dRWFsJi_TuY)**
+
+Derek’s opening shot on the beach looks like one continuous take. It combines two MiniMax H3 generations using a latent saved by Production Slate V5. The short introduction also shows automatic latent format detection, detailed render progress and the redesigned interface.
+
 **Production → Scene → Shot → Take** · Version 5.0.1
 
 Give a shot a production name, scene and shot number. Production Slate saves each take in its scene folder and keeps related files together by name. Connect a video and its reference image to the same node and you can find the original still again, even after dozens of renders.
